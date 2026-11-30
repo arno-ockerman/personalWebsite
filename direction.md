@@ -1,9 +1,9 @@
 # Direction
 
-beinspiredbyus.be is the personal-brand site of Arno and his wife, inspiring moms and dads to get healthier and more energetic through Ouderkracht 21, their 21-day program for parents.
+beinspiredbyus.be is the personal-brand site of Arno and Sharon, inspiring moms and dads to get healthier and more energetic through Fit met Kids, their 21-day program for parents.
 
 ## It is
-- A site that inspires parents and shows what they get in Ouderkracht 21.
+- A site that inspires parents and shows what they get in Fit met Kids.
 - A place to get a free 7-day family meal plan (the first step and the lead we count).
 - The bridge to the 21-day challenge on elevateyourlife.be, presented as one tool inside the program.
 - The owners' story as first-time parents, told honestly.

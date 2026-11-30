@@ -1,6 +1,6 @@
 # beinspiredbyus.be
 
-The personal-brand site of Arno and his wife, inspiring parents to get healthier through Ouderkracht 21, their 21-day program for parents.
+The personal-brand site of Arno and Sharon, inspiring parents to get healthier through Fit met Kids, their 21-day program for parents.
 
 - What we're building and why: `PRD.md`
 - What's in and out of scope: `direction.md`
