@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getOptionalEnv } from "@/lib/env";
+
 type InstagramGraphResponse = {
   data?: Array<{
     id: string;
@@ -23,7 +25,7 @@ export type InstagramMediaItem = {
 };
 
 export async function getInstagramMedia(limit = 6): Promise<InstagramMediaItem[] | null> {
-  const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const accessToken = getOptionalEnv("INSTAGRAM_ACCESS_TOKEN");
   if (!accessToken) return null;
 
   try {
