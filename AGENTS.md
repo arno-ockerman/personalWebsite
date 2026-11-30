@@ -1,7 +1,7 @@
 # beinspiredbyus.be
 
 ## What this is
-The personal-brand site of Arno and his wife, inspiring parents to get healthier through Ouderkracht 21, their 21-day program for parents. The site inspires, captures leads (a free 7-day family meal plan) and links to the challenge on elevateyourlife.be; it sells nothing. Next.js 14 (App Router) · React 18 · TypeScript strict · Tailwind 3 · Supabase (server-side only) · Vercel. Pages and copy are in Dutch.
+The personal-brand site of Arno and Sharon, inspiring parents to get healthier through Fit met Kids, their 21-day program for parents. The site inspires, captures leads (a free 7-day family meal plan) and links to the challenge on elevateyourlife.be; it sells nothing. Next.js 14 (App Router) · React 18 · TypeScript strict · Tailwind 3 · Supabase (server-side only) · Vercel. Pages and copy are in Dutch.
 
 - What we're building and why: `PRD.md`
 - What's in and out of scope: `direction.md`
@@ -16,6 +16,7 @@ components/               # Shared UI + feature flows (contact/, macros/, mealpl
 lib/mealplanner/          # Deterministic meal-plan generation, recipes, PDF
 lib/supabase/server.ts    # The only Supabase client (service role, server only)
 lib/env.ts                # The only place env vars are read
+lib/site.ts               # Owner names, program name, challenge URL, couple photo (never hard-code these in pages)
 lib/instagram/            # Optional feed; hidden when the token is missing
 tailwind.config.ts        # `brand.*` color tokens (the palette lives here, not in components)
 .env.example              # Every env var, empty or fake values
@@ -24,12 +25,12 @@ Planned in Phase 1 (see `architecture.md`): `scripts/stats.ts`, `app/health/rout
 
 ## Ground rules (conventions)
 - **Brand:** colors come from the Tailwind `brand` tokens; no hex colors in components or pages (`lib/og.tsx` and `lib/mealplanner/pdf.ts` are the only exceptions and mirror the tokens). Phase 1 recolors the tokens to black, white and beige `#D5CBBA`. No supplement or company brand names; no medical or weight-loss claims in copy.
-- **Copy:** all user-facing text is Dutch.
+- **Copy:** all user-facing text is Dutch. Owner names, program name, challenge URL and the couple photo come from `lib/site.ts`.
 - **Secrets:** read through `lib/env.ts`, never committed. The service-role key stays in server code. The site must build and pass checks with no env set.
 - **Data:** schema changes are additive only (nullable columns or new tables); put the SQL in the README's Supabase section.
 - **Errors:** a failed save shows a Dutch error and keeps what the user typed. After a lead is saved, a failing follow-up write (`clients` CRM) is logged, not surfaced, so retries never duplicate a lead.
 - **UI state:** update the screen from what the server returned, never from a pre-request copy.
-- **Lead sources (from Phase 1):** tags like `ouderkracht` are defined once in `lib/` and imported, never retyped as strings.
+- **Lead sources (from Phase 1):** tags like `fit-met-kids` are defined once in `lib/` and imported, never retyped as strings.
 - **Responsive and accessible:** every page works at 390 px; fields and buttons are labelled and keyboard reachable.
 - **Testing (from Phase 1):** every behavior change gets a Vitest `*.test.ts` beside the code; tests never hit Supabase, Instagram or the network.
 - **Cross-platform:** no bash-only scripts, hard-coded paths or path separators (Phase 1 adds CI on Linux and Windows).

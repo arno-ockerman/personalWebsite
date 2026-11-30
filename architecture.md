@@ -19,6 +19,7 @@
 - `app/api/`: server routes. `contact` saves contact requests; `mealplanner/generate` builds a plan; `mealplanner/pdf` renders it; `mealplanner/subscribe` saves a meal-planner lead (upsert on email) and soft-updates a `clients` CRM table; `macros/save`.
 - `components/`: shared UI (header, footer, button, cards, section title) plus the contact form, macro calculator and meal-planner flow.
 - `lib/mealplanner/`: deterministic 7-day meal-plan generation, recipes, PDF rendering. `lib/supabase/server.ts`: the server-side Supabase client. `lib/instagram/`: optional Instagram feed.
+- Owner names, the program name, the challenge URL and the couple photo live in `lib/site.ts`; pages import them from there and never hard-code them. To change the photo, replace `public/images/arno-sharon.jpg` (or point `couplePhoto.src` at another file).
 - Brand colors and fonts live in `tailwind.config.ts` (`brand.*` tokens) and `app/globals.css`.
 - Browser → Next.js pages and API routes on Vercel → Supabase.
 
@@ -28,9 +29,9 @@
 - `clients`: a soft CRM table, updated best-effort; may not exist.
 
 ## This release adds
-- Phase 1: a parents homepage; a starter-plan request that reuses the meal-planner generation and PDF and saves a `mealplanner_leads` row with a new nullable `source` column set to `ouderkracht` (additive schema change, SQL added to the README); `scripts/stats.ts` behind `npm run stats`, counting `source = 'ouderkracht'` rows by `created_at`; `app/health/route.ts`; Vitest and `npm run check`; a GitHub Actions workflow running `npm ci` and `npm run check` on every pull request and on main.
+- Phase 1: a parents homepage; a starter-plan request that reuses the meal-planner generation and PDF and saves a `mealplanner_leads` row with a new nullable `source` column set to `fit-met-kids` (additive schema change, SQL added to the README); `scripts/stats.ts` behind `npm run stats`, counting `source = 'fit-met-kids'` rows by `created_at`; `app/health/route.ts`; Vitest and `npm run check`; a GitHub Actions workflow running `npm ci` and `npm run check` on every pull request and on main.
 - Palette: `brand` tokens become black, white and beige `#D5CBBA`; components keep using the tokens rather than hard-coded colors.
-- Phase 2: a program page for Ouderkracht 21. Phase 3: story page and remaining pages restyled.
+- Phase 2: a program page for Fit met Kids. Phase 3: story page and remaining pages restyled.
 
 ## Boundaries
 - Secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `INSTAGRAM_ACCESS_TOKEN`) come from the environment, never committed; `.env.example` lists them. The site builds, starts and passes `npm run check` with none set.
