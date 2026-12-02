@@ -1,0 +1,12 @@
+# Factory runs read these settings from their checkout.
+assistant: codex
+tiers:
+  large: { provider: codex, model: gpt-6-astra, effort: high }
+  medium: { provider: codex, model: gpt-6-astra, effort: medium }
+  small: { provider: codex, model: gpt-6.1-terra, effort: medium }
+aliases:
+  '@builder': { provider: codex, model: gpt-6.1-sol, effort: high }
+worktree:
+  baseBranch: main
+  postCreate:
+    - npm ci
