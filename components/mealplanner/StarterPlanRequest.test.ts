@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { act } from "react-dom/test-utils";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
+import { PARENTS_SOURCE } from "@/lib/lead-sources";
 import { StarterPlanRequest } from "./StarterPlanRequest";
 const client = vi.hoisted(() => ({
   requestMealPlan: vi.fn(),
@@ -45,6 +46,11 @@ it("starts without consent, retains email on failure and offers download after s
       new Event("submit", { bubbles: true, cancelable: true }),
     );
   });
+  expect(client.requestMealPlan).toHaveBeenCalledWith({
+    email: "parent@example.be",
+    consent: true,
+    source: PARENTS_SOURCE,
+  });
   expect(email.value).toBe("parent@example.be");
   expect(container.querySelector("[role=alert]")?.textContent).toContain(
     "Opslaan mislukt",
@@ -62,6 +68,7 @@ it("starts without consent, retains email on failure and offers download after s
   await act(async () => {
     container.querySelector("button")!.click();
   });
+  expect(client.downloadMealPlan).toHaveBeenCalledWith({ id: "server" });
   expect(container.querySelector("[role=alert]")?.textContent).toContain(
     "Downloaden mislukt",
   );

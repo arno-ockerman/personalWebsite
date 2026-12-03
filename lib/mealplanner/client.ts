@@ -50,18 +50,11 @@ export async function requestMealPlan(input: Input): Promise<MealPlan> {
   return plan;
 }
 export async function downloadMealPlan(plan: MealPlan) {
-  const bytes = new TextEncoder().encode(JSON.stringify(plan));
-  let binary = "";
-  bytes.forEach((byte) => {
-    binary += String.fromCharCode(byte);
+  const response = await fetch("/api/mealplanner/pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(plan),
   });
-  const payload = btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-  const response = await fetch(
-    `/api/mealplanner/pdf?payload=${encodeURIComponent(payload)}`,
-  );
   if (!response.ok) throw new Error("Downloaden mislukt. Probeer opnieuw.");
   const url = URL.createObjectURL(await response.blob());
   try {

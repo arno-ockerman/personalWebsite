@@ -32,6 +32,8 @@ it("waits for subscription and uses the generated plan", async () => {
   await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
   expect(done).toBe(false);
   expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({
+    email: "a@b.be",
+    consent: true,
     planId: "server",
     goal: plan.goal,
     preferences: plan.preferences,

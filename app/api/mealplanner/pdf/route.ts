@@ -24,29 +24,32 @@ function isMealPlan(value: unknown): value is MealPlan {
   return true;
 }
 
-export async function GET(req: Request) {
+function renderResponse(parsed: unknown) {
+  if (!isMealPlan(parsed))
+    return NextResponse.json(
+      { ok: false, error: "Ongeldig weekmenu." },
+      { status: 400 },
+    );
+  const pdf = renderMealPlanPdf(parsed);
+  return new NextResponse(pdf, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="weekmenu-${parsed.id}.pdf"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export async function POST(req: Request) {
   try {
-    const url = new URL(req.url);
-    const payload = url.searchParams.get("payload");
-    if (!payload) return NextResponse.json({ ok: false, error: "Weekmenu ontbreekt." }, { status: 400 });
-    if (payload.length > 80_000) {
-      return NextResponse.json({ ok: false, error: "Weekmenu is te groot." }, { status: 400 });
-    }
-
-    const json = base64UrlDecodeToString(payload);
-    const parsed = safeJsonParse(json);
-    if (!isMealPlan(parsed)) return NextResponse.json({ ok: false, error: "Ongeldig weekmenu." }, { status: 400 });
-
-    const pdf = renderMealPlanPdf(parsed);
-
-    return new NextResponse(pdf, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="weekmenu-${parsed.id}.pdf"`,
-        "Cache-Control": "no-store",
-      },
-    });
+    const body = await req.text();
+    if (body.length > 80_000)
+      return NextResponse.json(
+        { ok: false, error: "Weekmenu is te groot." },
+        { status: 400 },
+      );
+    return renderResponse(safeJsonParse(body));
   } catch {
     return NextResponse.json(
       { ok: false, error: "Downloaden mislukt. Probeer opnieuw." },
@@ -55,3 +58,24 @@ export async function GET(req: Request) {
   }
 }
 
+export async function GET(req: Request) {
+  try {
+    const payload = new URL(req.url).searchParams.get("payload");
+    if (!payload)
+      return NextResponse.json(
+        { ok: false, error: "Weekmenu ontbreekt." },
+        { status: 400 },
+      );
+    if (payload.length > 80_000)
+      return NextResponse.json(
+        { ok: false, error: "Weekmenu is te groot." },
+        { status: 400 },
+      );
+    return renderResponse(safeJsonParse(base64UrlDecodeToString(payload)));
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Downloaden mislukt. Probeer opnieuw." },
+      { status: 500 },
+    );
+  }
+}

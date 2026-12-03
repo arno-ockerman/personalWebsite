@@ -19,3 +19,20 @@ it("generates a complete parent plan without premium recipes", async () => {
   ).toBe(true);
   expect(plan.shoppingList.length).toBeGreaterThan(0);
 });
+
+it("keeps ordinary goal and preferences", async () => {
+  const preferences = { diet: "vegan", allergies: [], mealsPerDay: 3 };
+  const response = await POST(
+    new Request("http://localhost", {
+      method: "POST",
+      body: JSON.stringify({ goal: "weight_loss", preferences }),
+    }),
+  );
+  const { plan } = await response.json();
+  expect(response.status).toBe(200);
+  expect(plan.goal).toBe("weight_loss");
+  expect(plan.preferences).toEqual(preferences);
+  expect(
+    plan.days.every((d: { meals: unknown[] }) => d.meals.length === 3),
+  ).toBe(true);
+});
