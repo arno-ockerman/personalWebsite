@@ -23,7 +23,7 @@ it("waits for subscription and uses the generated plan", async () => {
     );
   vi.stubGlobal("fetch", fetcher);
   let done = false;
-  const result = requestMealPlan({ email: "a@b.be", consent: true }).then(
+  const result = requestMealPlan({ email: "a@b.be", consent: true, source: PARENTS_SOURCE }).then(
     (value) => {
       done = true;
       return value;
@@ -31,6 +31,8 @@ it("waits for subscription and uses the generated plan", async () => {
   );
   await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
   expect(done).toBe(false);
+  expect(fetcher.mock.calls[0][0]).toBe("/api/mealplanner/generate");
+  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toMatchObject({ source: PARENTS_SOURCE });
   expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({
     email: "a@b.be",
     consent: true,
