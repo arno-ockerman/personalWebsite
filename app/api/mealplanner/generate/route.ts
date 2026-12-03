@@ -1,3 +1,5 @@
+import { PARENTS_SOURCE } from "@/lib/lead-sources";
+import { starterPlan } from "@/lib/mealplanner/starter-plan";
 import { NextResponse } from "next/server";
 import { generateMealPlan } from "@/lib/mealplanner/generate";
 import type { Allergy, Diet, Goal, Preferences } from "@/lib/mealplanner/types";
@@ -23,8 +25,15 @@ function cleanArrayOfStrings(input: unknown, maxItems: number) {
 export async function POST(req: Request) {
   try {
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-    if (!body) return NextResponse.json({ ok: false, error: "Invalid JSON." }, { status: 400 });
+    if (!body) return NextResponse.json({ ok: false, error: "Ongeldige aanvraag." }, { status: 400 });
 
+    if (body.source !== undefined && body.source !== PARENTS_SOURCE) {
+      return NextResponse.json({ ok: false, error: "Ongeldige aanvraag." }, { status: 400 });
+    }
+    if (body.source === PARENTS_SOURCE) {
+      const plan = { ...generateMealPlan({ ...starterPlan, recipeFilter: (recipe) => !recipe.premium }), source: PARENTS_SOURCE };
+      return NextResponse.json({ ok: true, plan });
+    }
     const goal = cleanString(body.goal, 40) as Goal;
     if (!allowedGoals.includes(goal)) {
       return NextResponse.json({ ok: false, error: "Kies een geldig doel." }, { status: 400 });
@@ -55,9 +64,9 @@ export async function POST(req: Request) {
     const plan = generateMealPlan({ goal, preferences, seed });
 
     return NextResponse.json({ ok: true, plan }, { status: 200 });
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : "Onbekende fout." },
+      { ok: false, error: "Genereren mislukt. Probeer opnieuw." },
       { status: 500 },
     );
   }

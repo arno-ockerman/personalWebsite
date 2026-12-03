@@ -28,14 +28,14 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const payload = url.searchParams.get("payload");
-    if (!payload) return NextResponse.json({ ok: false, error: "Missing payload." }, { status: 400 });
+    if (!payload) return NextResponse.json({ ok: false, error: "Weekmenu ontbreekt." }, { status: 400 });
     if (payload.length > 80_000) {
-      return NextResponse.json({ ok: false, error: "Payload too large." }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Weekmenu is te groot." }, { status: 400 });
     }
 
     const json = base64UrlDecodeToString(payload);
     const parsed = safeJsonParse(json);
-    if (!isMealPlan(parsed)) return NextResponse.json({ ok: false, error: "Invalid plan." }, { status: 400 });
+    if (!isMealPlan(parsed)) return NextResponse.json({ ok: false, error: "Ongeldig weekmenu." }, { status: 400 });
 
     const pdf = renderMealPlanPdf(parsed);
 
@@ -47,9 +47,9 @@ export async function GET(req: Request) {
         "Cache-Control": "no-store",
       },
     });
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : "Onbekende fout." },
+      { ok: false, error: "Downloaden mislukt. Probeer opnieuw." },
       { status: 500 },
     );
   }

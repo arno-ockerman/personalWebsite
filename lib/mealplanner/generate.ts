@@ -146,10 +146,12 @@ export function generateMealPlan({
   goal,
   preferences,
   seed,
+  recipeFilter,
 }: {
   goal: Goal;
   preferences: Preferences;
   seed?: string;
+  recipeFilter?: (recipe: Recipe) => boolean;
 }): MealPlan {
   const mealsPerDay = clampInt(preferences.mealsPerDay, 3, 5) as 3 | 4 | 5;
   const normalizedPrefs: Preferences = {
@@ -161,7 +163,7 @@ export function generateMealPlan({
   const key = seed ?? JSON.stringify({ goal, ...normalizedPrefs });
   const rand = mulberry32(xfnv1a(key));
 
-  const pool = filterRecipes({ goal, diet: normalizedPrefs.diet, allergies: normalizedPrefs.allergies });
+  const pool = filterRecipes({ goal, diet: normalizedPrefs.diet, allergies: normalizedPrefs.allergies }).filter(recipeFilter ?? (() => true));
   const byType = (type: MealType) => pool.filter((r) => r.mealType === type);
   const byTypePremium = (type: MealType) =>
     pool.filter((r) => r.mealType === type && r.premium === true);

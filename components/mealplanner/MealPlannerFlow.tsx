@@ -1,5 +1,7 @@
 "use client";
 
+import { requestMealPlan, downloadMealPlan } from "@/lib/mealplanner/client";
+
 import { useMemo, useState } from "react";
 import { Button } from "@/components/Button";
 import type { Allergy, Diet, Goal, MealPlan } from "@/lib/mealplanner/types";
@@ -33,13 +35,6 @@ function isValidEmail(email: string) {
 
 function isValidPhone(phone: string) {
   return /^[\+\d\s\-\(\)]{7,20}$/.test(phone);
-}
-
-function base64UrlEncodeUtf8(str: string) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function dayLabel(day: MealPlan["days"][number]["day"]) {
@@ -227,7 +222,7 @@ export function MealPlannerFlow() {
 
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [consent, setConsent] = useState(true);
+  const [consent, setConsent] = useState(false);
   const [wantCoaching, setWantCoaching] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -255,39 +250,7 @@ export function MealPlannerFlow() {
 
     setLoading(true);
     try {
-      const genRes = await fetch("/api/mealplanner/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goal, preferences: prefs, seed: `${e}:${Date.now()}` }),
-      });
-
-      const genJson = (await genRes.json().catch(() => null)) as {
-        ok?: boolean;
-        plan?: MealPlan;
-        error?: string;
-      } | null;
-
-      if (!genRes.ok || !genJson?.ok || !genJson.plan) {
-        throw new Error(genJson?.error ?? "Genereren mislukt. Probeer opnieuw.");
-      }
-
-      const generatedPlan = genJson.plan;
-
-      // Subscribe in parallel (non-blocking: don't fail if it errors)
-      fetch("/api/mealplanner/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: e,
-          phone: phone || undefined,
-          consent,
-          goal,
-          preferences: prefs,
-          wantCoaching,
-          planId: generatedPlan.id,
-        }),
-      }).catch(() => null);
-
+      const generatedPlan = await requestMealPlan({ email: e, phone: phone || undefined, consent, goal, preferences: prefs, wantCoaching, seed: `${e}:${Date.now()}` });
       setPlan(generatedPlan);
       setStep(4);
     } catch (err) {
@@ -297,11 +260,10 @@ export function MealPlannerFlow() {
     }
   }
 
-  function downloadPdf() {
+  async function downloadPdf() {
     if (!plan) return;
-    const payload = base64UrlEncodeUtf8(JSON.stringify(plan));
-    const url = `/api/mealplanner/pdf?payload=${encodeURIComponent(payload)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    try { await downloadMealPlan(plan); }
+    catch { setError("Downloaden mislukt. Probeer opnieuw."); }
   }
 
   const premiumCount = plan
