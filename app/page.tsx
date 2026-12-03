@@ -1,3 +1,5 @@
+import { StarterPlanRequest } from "@/components/mealplanner/StarterPlanRequest";
+import { program } from "@/lib/site";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
@@ -23,7 +25,7 @@ export default function HomePage() {
               </p>
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Button href="/contact">Start je transformatie</Button>
+                <Button href="#gratis-startplan">Download het gratis gezinsmenu</Button>
                 <Button href="/mijn-verhaal" variant="secondary">
                   Lees mijn verhaal
                 </Button>
@@ -89,6 +91,12 @@ export default function HomePage() {
         </Container>
       </section>
 
+      <section id="gratis-startplan" className="py-14 sm:py-18">
+        <Container>
+          <SectionTitle eyebrow={program.name} title="Gratis 7-daags gezinsmenu voor ouders" subtitle="Een weekmenu met boodschappenlijst. Porties zijn voor volwassenen; er zijn nog geen aparte kinderporties." />
+          <StarterPlanRequest />
+        </Container>
+      </section>
       <section className="py-14 sm:py-18">
         <Container>
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
