@@ -68,6 +68,7 @@ export type ShoppingListItem = {
 };
 
 export type MealPlan = {
+  source?: typeof import("@/lib/lead-sources").PARENTS_SOURCE;
   id: string;
   createdAt: string;
   goal: Goal;

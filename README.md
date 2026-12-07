@@ -48,6 +48,29 @@ create table if not exists public.mealplanner_leads (
 );
 ```
 
+Before deploying the starter-plan flow, check for exact duplicates and for collisions after the normalization used for new submissions. These queries are read-only:
+
+```sql
+select email, count(*) from public.mealplanner_leads group by email having count(*) > 1;
+select lower(trim(email)) as normalized_email, count(*), array_agg(id) as ids
+from public.mealplanner_leads group by lower(trim(email)) having count(*) > 1;
+select id, email from public.mealplanner_leads where email <> lower(trim(email));
+```
+
+If any query returns rows, stop and resolve preservation of those rows separately before proceeding. Do not automatically delete, merge or normalize historical rows. The following additive migration must be applied and the index verified before deployment:
+
+```sql
+alter table public.mealplanner_leads add column if not exists source text;
+alter table public.mealplanner_leads add column if not exists phone text;
+alter table public.mealplanner_leads add column if not exists want_coaching boolean;
+alter table public.mealplanner_leads add column if not exists plan_id text;
+alter table public.mealplanner_leads add column if not exists download_count integer;
+alter table public.mealplanner_leads add column if not exists updated_at timestamptz;
+create unique index if not exists mealplanner_leads_email_key on public.mealplanner_leads (email);
+```
+
+New emails are trimmed and lowercased before the email upsert. Existing IDs and creation timestamps are preserved; an ordinary planner request does not clear an existing parent source. No historical attribution is backfilled. The index ensures concurrent submissions of the same normalized email share one row.
+
 ## Deploy (Vercel)
 
 - Framework preset: Next.js
@@ -60,6 +83,8 @@ create table if not exists public.mealplanner_leads (
 ## 🚀 Setup Instructions (for Arno)
 
 ### 1. Supabase Database Tables
+
+Use the migration and duplicate preflight in the Supabase section above before deploying the meal planner.
 
 Run this SQL in Supabase SQL Editor (https://supabase.com/dashboard/project/uldlxqyqmpjznmnokbjz/sql):
 
