@@ -1,11 +1,23 @@
 # Factory runs read these settings from their checkout.
-assistant: codex
+# Routing decision (Arno, 2026-12-16): use Claude and OpenCode (pi) only.
+# Sonnet 5.5 replaces the previous OpenAI/GPT defaults across primary roles,
+# with a temporary same-family builder/reviewer exception.
+assistant: claude
 tiers:
-  large: { provider: codex, model: gpt-6-astra, effort: high }
-  medium: { provider: codex, model: gpt-6-astra, effort: medium }
-  small: { provider: codex, model: gpt-6.1-terra, effort: medium }
+  large: { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  medium: { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
+  small: { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: low }
 aliases:
-  '@builder': { provider: codex, model: gpt-6.1-sol, effort: high }
+  '@builder': { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  '@planner': { provider: claude, model: claude-opus-5-5, effort: medium }
+  '@reviewer': { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  '@product-reviewer': { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  '@host': { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  '@manager': { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  '@judge': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
+  '@link': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
+  '@test-checker': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
+  '@verdict': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
 worktree:
   baseBranch: main
   postCreate:
