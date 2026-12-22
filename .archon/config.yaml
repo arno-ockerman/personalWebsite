@@ -2,18 +2,21 @@
 # Routing decision (Arno, 2026-12-21): ChatGPT Plus / Codex is active again;
 # move @reviewer to Codex gpt-6.1-sol (low) and @product-reviewer to Codex
 # gpt-6.1-terra (low), ending the 2026-12-16 same-family builder/reviewer exception.
+# Model update (Arno, 2026-12-22): claude-opus-5-6, claude-sonnet-5-6 and
+# gpt-6.2-sol replace 5-5, 5-5 and 6.1-sol; roles and efforts are unchanged.
+# @product-reviewer stays on gpt-6.1-terra (there is no 6.2 Terra).
 assistant: claude
 tiers:
-  large: { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  large: { provider: claude, model: claude-sonnet-5-6, effort: medium }
   medium: { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
   small: { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: low }
 aliases:
-  '@builder': { provider: claude, model: claude-sonnet-5-5, effort: medium }
-  '@planner': { provider: claude, model: claude-opus-5-5, effort: medium }
-  '@reviewer': { provider: codex, model: gpt-6.1-sol, effort: low }
+  '@builder': { provider: claude, model: claude-sonnet-5-6, effort: medium }
+  '@planner': { provider: claude, model: claude-opus-5-6, effort: medium }
+  '@reviewer': { provider: codex, model: gpt-6.2-sol, effort: low }
   '@product-reviewer': { provider: codex, model: gpt-6.1-terra, effort: low }
-  '@host': { provider: claude, model: claude-sonnet-5-5, effort: medium }
-  '@manager': { provider: claude, model: claude-sonnet-5-5, effort: medium }
+  '@host': { provider: claude, model: claude-sonnet-5-6, effort: medium }
+  '@manager': { provider: claude, model: claude-sonnet-5-6, effort: medium }
   '@judge': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
   '@link': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
   '@test-checker': { provider: pi, model: opencode-go/deepseek-v4.1-flash, effort: medium }
